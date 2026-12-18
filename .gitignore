@@ -1,1 +1,11 @@
 
+# données et traces de l'application (restent sur le PC de calcul)
+__pycache__/
+*.pyc
+app/app.log
+app/jobs.json
+app/job_logs/
+app/work/
+app/uploads/
+*.avant
+*.nouveau
