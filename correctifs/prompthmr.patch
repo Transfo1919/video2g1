@@ -1,0 +1,67 @@
+diff --git a/pipeline/camera/__init__.py b/pipeline/camera/__init__.py
+index e93c107..ccd616d 100755
+--- a/pipeline/camera/__init__.py
++++ b/pipeline/camera/__init__.py
+@@ -1 +1,25 @@
+-from .masked_droid_slam import run_metric_slam, calibrate_intrinsics, run_slam
+\ No newline at end of file
++try:
++    from .masked_droid_slam import run_metric_slam, calibrate_intrinsics, run_slam
++except ImportError as e:
++    _import_error = e
++
++    def run_metric_slam(*args, **kwargs):
++        raise ImportError(
++            "run_metric_slam is unavailable (droid_backends_intr failed to import). "
++            "This is only needed for moving-camera calibration. "
++            f"Original error: {_import_error}"
++        )
++
++    def calibrate_intrinsics(*args, **kwargs):
++        raise ImportError(
++            "calibrate_intrinsics is unavailable (droid_backends_intr failed to import). "
++            "This is only needed for moving-camera calibration. "
++            f"Original error: {_import_error}"
++        )
++
++    def run_slam(*args, **kwargs):
++        raise ImportError(
++            "run_slam is unavailable (droid_backends_intr failed to import). "
++            "This is only needed for moving-camera calibration. "
++            f"Original error: {_import_error}"
++        )
+diff --git a/pipeline/mcs_export_cam.py b/pipeline/mcs_export_cam.py
+index 4731c55..19d0e2f 100755
+--- a/pipeline/mcs_export_cam.py
++++ b/pipeline/mcs_export_cam.py
+@@ -278,7 +278,7 @@ def convert_mcs_to_gltf(mcs_path: str, gltf_path: str, smplx_path: str) -> None:
+     print(f"Has camera: {mcs_codec.has_camera}")
+     print(f"Frame rate: {mcs_codec.frame_rate}")
+ 
+-    entity_builders = mcs_codec.to_entity_builders()
++    entity_builders = mcs_codec.to_entity_builders(with_colors=True)
+ 
+     for current_ent, builder in enumerate(entity_builders):
+         entity = viewer.get_or_create_entity(name=f"mcs_entity_{current_ent}")
+@@ -294,7 +294,7 @@ def convert_mcs_to_gltf(mcs_path: str, gltf_path: str, smplx_path: str) -> None:
+     viewer.run_manual_plugins()
+ 
+     # Create the writer and export as Glb
+-    gltf_codec = GltfCodec.from_scene(viewer.get_scene().ptr_idx(), export_camera = True)
++    gltf_codec = GltfCodec.from_scene(viewer.get_scene().ptr_idx(), export_camera = True, export_shape = True)
+     gltf_codec.save(gltf_path, GltfCompatibilityMode.Unreal)
+     print(f"glTF file exported to {os.path.abspath(gltf_path)}")
+     
+diff --git a/pipeline/spec/cam_calib.py b/pipeline/spec/cam_calib.py
+index ba5e84c..af5e44b 100644
+--- a/pipeline/spec/cam_calib.py
++++ b/pipeline/spec/cam_calib.py
+@@ -468,7 +468,7 @@ def run_spec_calib(images, out_folder=None, loss_type='softargmax_l2', save_res=
+     if os.path.exists('/.dockerenv') or 'AWS_DEFAULT_REGION' in os.environ.keys():
+         CKPT = os.path.abspath(CKPT.replace('data', '/code/data'))
+ 
+-    ckpt = torch.load(CKPT)
++    ckpt = torch.load(CKPT, weights_only=False)
+         
+     model = load_pretrained_model(model, ckpt['state_dict'], remove_lightning=True, strict=True)
+ 

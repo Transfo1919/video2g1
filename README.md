@@ -65,6 +65,7 @@ Ensuite : coller un lien, garder « Tout enchaîner automatiquement » coché, c
 |---|---|
 | [video2G1.md](video2G1.md) | procédure complète à la main, étape par étape, et pièges connus |
 | [app/](app/README.md) | application web qui enchaîne toute la pipeline |
+| [correctifs/](correctifs/README.md) | correctifs à appliquer à PromptHMR après une installation neuve |
 | [docs/schemas/](docs/schemas/) | schémas draw.io (fichiers `.drawio` modifiables et exports `.png`) |
 | [docs/medias/](docs/medias/) | images et animation de ce README |
 
